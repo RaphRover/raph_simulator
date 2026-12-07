@@ -1,4 +1,4 @@
-# Copyright 2023 Fictionlab sp. z o.o.
+# Copyright 2023-2026 Fictionlab sp. z o.o.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -86,16 +86,24 @@ def spawn_robot(context: LaunchContext, namespace: LaunchConfiguration):
         name=node_name_prefix + "parameter_bridge",
         arguments=[
             robot_ns + "/controller/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry",
-            robot_ns + "/controller/imu@sensor_msgs/msg/Imu[gz.msgs.IMU",
+            robot_ns + "/controller/imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU",
             robot_ns
             + "/oak/rgb/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
             robot_ns
-            + "/oak/depth/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
+            + "/oak/stereo/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
             robot_ns + "/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model",
-            robot_ns + "/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
-            robot_ns + "/oak/depth/image_raw/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
+            robot_ns + "/rplidar/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
+            robot_ns
+            + "/rplidar/scan_filtered@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
+            robot_ns
+            + "/oak/stereo/image_raw/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
         ],
-        remappings=[('/oak/depth/image_raw/points', '/oak/points')],
+        remappings=[
+            (
+                robot_ns + "/oak/stereo/image_raw/points",
+                robot_ns + "/oak/points",
+            ),
+        ],
         output="screen",
     )
 
@@ -105,7 +113,7 @@ def spawn_robot(context: LaunchContext, namespace: LaunchConfiguration):
         executable="image_bridge",
         name=node_name_prefix + "image_bridge",
         arguments=[robot_ns + "/oak/rgb/image_raw",
-                   robot_ns + "/oak/depth/image_raw"],
+                   robot_ns + "/oak/stereo/image_raw"],
         output="screen",
     )
     return [
